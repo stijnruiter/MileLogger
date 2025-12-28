@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModel="clr-namespace:MileLogger.ViewModel"
+             xmlns:mileLogger="clr-namespace:MileLogger"
+             x:Class="MileLogger.View.VehiclePage"
+             x:DataType="{x:Type viewModel:VehicleViewModel}"
+             Title="Vehicle">
+    <StackLayout Margin="20">
+        <Label Text="License Plate" />
+        <Entry Text="{Binding LicensePlate}">
+            <Entry.Triggers>
+                <DataTrigger TargetType="Entry" Binding="{Binding Mode}" Value="{x:Static viewModel:EditMode.Edit}">
+                    <Setter Property="IsEnabled" Value="false"></Setter>
+                </DataTrigger>
+            </Entry.Triggers>
+        </Entry>
+        <Label Text="Nickname (optional)"  Margin="0, 20, 0, 0"/>
+        <Entry Text="{Binding Nickname}" />
+        <Button Text="Create" Command="{Binding SaveCommand}"  Margin="0, 20, 0, 0">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding Mode}" Value="{x:Static viewModel:EditMode.Edit}">
+                    <Setter Property="Text" Value="Update"></Setter>
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+        
+        <Button Text="Delete" Command="{Binding DeleteCommand}" Margin="0, 20, 0, 0"
+                BackgroundColor="DarkRed">
+            <Button.Triggers>
+                <DataTrigger Binding="{Binding Mode}" Value="{x:Static viewModel:EditMode.Create}" TargetType="Button">
+                    <Setter Property="IsVisible" Value="false" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+    </StackLayout>
+</ContentPage>

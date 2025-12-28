@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MileLogger", "MileLogger\MileLogger.csproj", "{E3DB1390-76F2-4E0A-9E81-A2099F7C7CC9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MileLoggerTests", "MileLoggerTests\MileLoggerTests.csproj", "{69B2C5AF-5159-46AC-8713-C71D4C29602A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E3DB1390-76F2-4E0A-9E81-A2099F7C7CC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E3DB1390-76F2-4E0A-9E81-A2099F7C7CC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E3DB1390-76F2-4E0A-9E81-A2099F7C7CC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E3DB1390-76F2-4E0A-9E81-A2099F7C7CC9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69B2C5AF-5159-46AC-8713-C71D4C29602A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69B2C5AF-5159-46AC-8713-C71D4C29602A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69B2C5AF-5159-46AC-8713-C71D4C29602A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69B2C5AF-5159-46AC-8713-C71D4C29602A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

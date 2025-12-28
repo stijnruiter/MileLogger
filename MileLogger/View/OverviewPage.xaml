@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModel="using:MileLogger.ViewModel"
+             xmlns:dataModel="clr-namespace:MileLogger.DataModel"
+             x:Class="MileLogger.View.OverviewPage"
+             x:DataType="{x:Type viewModel:OverviewViewModel}">
+    <Grid ColumnSpacing="20" RowSpacing="20" Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width=".5*" />
+            <ColumnDefinition Width=".5*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height=".5*" />
+            <RowDefinition Height=".5*" />
+        </Grid.RowDefinitions>
+        <Frame Grid.Column="0" Grid.Row="0">
+            <StackLayout>
+                <Label Text="Mileage"/>
+                <Label Text="{Binding Mileage}" />
+                <Label Text="Fuel economy" />
+                <Label Text="{Binding FuelEconomy, StringFormat='{0:f2} l/100km'}" />
+            </StackLayout>
+        </Frame>
+        
+        <Frame Grid.Column="0" Grid.Row="1">
+            <StackLayout>
+                <ListView ItemsSource="{Binding  Vehicles }">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type dataModel:Vehicle}">
+                            <TextCell Text="{Binding LicensePlate}"
+                                      Detail="{Binding Nickname}"
+                                      Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:OverviewViewModel}}, Path=GoToVehicleCommand}"
+                                      CommandParameter="{Binding Id }" />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <Button Text="Add Vehicle" 
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:OverviewViewModel}}, Path=GoToVehicleCommand}" />
+            </StackLayout>
+        </Frame>
+        
+        <Frame Grid.Column="1" Grid.Row="0" Grid.RowSpan="2">
+            <StackLayout>
+                <ListView ItemsSource="{Binding  RefuelingList }">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type dataModel:Refueling}">
+                            <TextCell
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:OverviewViewModel}}, Path=GoToRefuelingCommand}"
+                                      CommandParameter="{Binding Id }">
+                                <TextCell.Text>
+                                    <MultiBinding StringFormat="Date: {0}, driven {1}km">
+                                        <Binding Path="Date" StringFormat="{}{0:MM/dd/yy}" />
+                                        <Binding Path="DistanceSinceLast" />
+                                    </MultiBinding>
+                                    
+                                    
+                                </TextCell.Text>
+                                <TextCell.Detail>
+                                    <MultiBinding StringFormat="{}{0}l, €{1:f2}">
+                                        <Binding Path="Volume"/>
+                                        <Binding Path="Price" />
+                                        
+                                    </MultiBinding>
+                                </TextCell.Detail>
+                            </TextCell>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <Button Text="Add refueling"
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:OverviewViewModel}}, Path=GoToRefuelingCommand}"
+                        />
+            </StackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>

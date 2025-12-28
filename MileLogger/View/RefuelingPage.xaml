@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModel="clr-namespace:MileLogger.ViewModel"
+             xmlns:controls="clr-namespace:MileLogger.Page.Controls"
+             x:Class="MileLogger.View.RefuelingPage"
+             x:DataType="{x:Type viewModel:RefuelingViewModel}"
+             Title="Refueling">
+    <StackLayout Margin="20">
+        <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+        <Picker Title="License Plate" 
+                ItemsSource="{Binding Vehicles, Mode=OneWay}"  ItemDisplayBinding="{Binding Nickname}"
+                SelectedItem="{Binding SelectedVehicle }" >
+            <Picker.Triggers>
+                <DataTrigger Binding="{Binding Mode}" Value="{x:Static viewModel:EditMode.Edit}" TargetType="Picker">
+                    <Setter Property="IsEnabled" Value="false" />    
+                </DataTrigger>
+            </Picker.Triggers>
+        </Picker>
+        
+        <Label Text="Date:"  Margin="0, 20, 0, 0"/>
+        <DatePicker Date="{Binding Date}" />
+        
+        <Label Text="Mileage (km):" Margin="0, 20, 0, 0"/>
+        <controls:NumericEntry Value="{Binding Mileage}" Precision="0" />
+        
+        <Label Text="Price (Euro):" Margin="0, 20, 0, 0"/>
+        <controls:NumericEntry Value="{Binding Price }" Precision="2" />
+        
+        <Label Text="Volume (l):" Margin="0, 20, 0, 0"/>
+        <controls:NumericEntry Value="{Binding Volume}" Precision="2" />
+        
+        <Button Text="Add" Command="{Binding SaveCommand}" Margin="0, 20, 0, 0">
+            <Button.Triggers>
+                <DataTrigger Binding="{Binding Mode}" Value="{x:Static viewModel:EditMode.Edit}" TargetType="Button">
+                    <Setter Property="Text" Value="Update" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+        
+        <Button Text="Delete" Command="{Binding DeleteCommand}" Margin="0, 20, 0, 0"
+                BackgroundColor="DarkRed">
+            <Button.Triggers>
+                <DataTrigger Binding="{Binding Mode}" Value="{x:Static viewModel:EditMode.Create}" TargetType="Button">
+                    <Setter Property="IsVisible" Value="false" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+    </StackLayout>
+</ContentPage>
