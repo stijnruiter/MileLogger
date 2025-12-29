@@ -11,13 +11,15 @@
         <Grid RowSpacing="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Picker Title="Vehicle" Grid.Row="0"
                     ItemsSource="{Binding Vehicles, Mode=OneWay}"  ItemDisplayBinding="{Binding Nickname}"
                     SelectedItem="{Binding SelectedVehicle }" >
             </Picker>
-            <CollectionView Grid.Row="1"
+            <Label Grid.Row="1" Text="{Binding TotalNumberOfRefuelings, StringFormat='Refueling count: {0}' }" />
+            <CollectionView Grid.Row="2"
                             ItemsSource="{Binding Items}"
                             RemainingItemsThreshold="{Binding RemainingItemsThreshold}"
                             RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
@@ -26,6 +28,10 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="{x:Type dataModel:Refueling}">
                         <Frame Margin="10" Padding="10">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:RefuelingOverviewViewModel}}, Path=EditRefuelingCommand}"
+                                                      CommandParameter="{Binding Id}"/>
+                            </Frame.GestureRecognizers>
                             <StackLayout>
                                 <Label>
                                     <Label.Text>

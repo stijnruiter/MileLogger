@@ -21,21 +21,29 @@ public class MileDatabase : IRefuelingRepository, IVehicleRepository
     }
 
 
-    public event EventHandler? VehiclesChanged;
-    public event EventHandler? RefuelingsChanged;
+    public event DataModelEventHandler<Vehicle>? VehiclesChanged;
+    public event DataModelEventHandler<Refueling>? RefuelingsChanged;
     
     private void ConnectionOnTableChanged(object? sender, NotifyTableChangedEventArgs e)
     {
         if (e.Table.MappedType == typeof(Vehicle))
         {
-            VehiclesChanged?.Invoke(this, EventArgs.Empty);
-            return;
+            OnVehicleChanged(e.Action);
         }
-
-        if (e.Table.MappedType == typeof(Refueling))
+        else if (e.Table.MappedType == typeof(Refueling))
         {
-            RefuelingsChanged?.Invoke(this, EventArgs.Empty);
+            OnRefuelingChanged(e.Action);
         }
+    }
+
+    private void OnVehicleChanged(NotifyTableChangedAction action)
+    {
+        VehiclesChanged?.Invoke(this, new DataModelEventArgs<Vehicle>() { Action = action});
+    }
+    
+    private void OnRefuelingChanged(NotifyTableChangedAction action)
+    {
+        RefuelingsChanged?.Invoke(this, new DataModelEventArgs<Refueling>() { Action = action});
     }
 
     public T? Find<T>(int id) where T : IDataModel, new()
@@ -57,7 +65,9 @@ public class MileDatabase : IRefuelingRepository, IVehicleRepository
 
     public Vehicle? GetVehicle(int vehicleId) => _connection.Table<Vehicle>().FirstOrDefault(r => r.Id == vehicleId);
 
-    public int CountRefuelingFor(int vehicleId) => _connection.Table<Refueling>().Count(r => r.VehicleId ==  vehicleId);
+    public int CountRefueling() => _connection.Table<Refueling>().Count();
+
+    public int CountRefuelingFor(int vehicleId) => _connection.Table<Refueling>().Count(r => r.VehicleId == vehicleId);
 
     public ServiceResult InsertVehicle(Vehicle vehicle)
     {
@@ -88,9 +98,11 @@ public class MileDatabase : IRefuelingRepository, IVehicleRepository
         if (vehicle.Id <= 0)
             return ServiceResult.Fail($"Unable to delete refuelings. Id {vehicle.Id} does not exist.");
 
-        _ = _connection.Table<Refueling>().Delete(r => r.VehicleId == vehicle.Id);
-        RefuelingsChanged?.Invoke(this, EventArgs.Empty);
-        // Check stale refuelings
+        var result = _connection.Table<Refueling>().Delete(r => r.VehicleId == vehicle.Id);
+        if (result > 0) // Bulk actions do not notify sql connection
+        {
+            OnRefuelingChanged(NotifyTableChangedAction.Delete);
+        }
         return ServiceResult.SuccessResult();
     }
 
@@ -201,4 +213,11 @@ public class MileDatabase : IRefuelingRepository, IVehicleRepository
     Vehicle? IGetEntity<Vehicle>.Get(int id) => Find<Vehicle>(id);
 
     Refueling? IGetEntity<Refueling>.Get(int id) => Find<Refueling>(id);
+}
+
+public delegate void DataModelEventHandler<T>(object sender, DataModelEventArgs<T> args) where T:IDataModel, new();
+
+public class DataModelEventArgs<T>
+{
+    public NotifyTableChangedAction Action { get; init; }
 }

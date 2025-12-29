@@ -6,6 +6,7 @@ namespace MileLogger.Database;
 
 public interface IVehicleRepository : IGetEntity<Vehicle>
 {
+    int CountRefueling();
     int CountRefuelingFor(int dataModelId);
     void Rollback();
     void Commit();

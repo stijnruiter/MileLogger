@@ -1,8 +1,9 @@
-using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Microsoft.Maui.Controls;
+using MileLogger.Database;
 using MileLogger.DataModel;
+using MileLogger.Extensions;
 using MileLogger.Service;
 using MileLogger.View;
 using VehiclePage = MileLogger.View.VehiclePage;
@@ -29,35 +30,16 @@ public partial class OverviewViewModel : ObservableViewModel
 
     public Command GoToRefuelingOverviewCommand { get; }
 
-    private void UpdateRefuelingView(object? sender, EventArgs e)
+    private void UpdateRefuelingView(object? sender, DataModelEventArgs<Refueling> e)
     {
-        RefreshRefuelingList();
+        RefuelingList.ReplaceItems(_overviewService.GetLatestRefueling(10));
         UpdateStatistics();
     }
 
-    private void UpdateVehicleView(object? sender, EventArgs e)
+    private void UpdateVehicleView(object? sender, DataModelEventArgs<Vehicle> e)
     {
-        RefreshVehicleList();
-        RefreshRefuelingList();
+        Vehicles.ReplaceItems(_overviewService.GetAllVehicles());
         UpdateStatistics();
-    }
-
-    private void RefreshRefuelingList()
-    {
-        RefuelingList.Clear();
-        foreach (var refueling in _overviewService.GetLatestRefueling(10))
-        {
-            RefuelingList.Add(refueling);
-        }
-    }
-    
-    private void RefreshVehicleList()
-    {
-        Vehicles.Clear();
-        foreach (var vehicle in _overviewService.GetAllVehicles())
-        {
-            Vehicles.Add(vehicle);
-        }
     }
     
     // For now, I intentionally do not catch any exceptions, I want to app to fail on exception
@@ -90,23 +72,23 @@ public partial class OverviewViewModel : ObservableViewModel
 
     private void UpdateStatistics()
     {
-        var totalMileages = 0;
+        var totalDriven = 0;
         decimal totalVolume = 0;
         decimal totalPrice = 0;
-        totalMileages += RefuelingList.Sum(r => r.DistanceSinceLast);
+        totalDriven += RefuelingList.Sum(r => r.DistanceSinceLast);
         totalPrice += RefuelingList.Where(r => r.DistanceSinceLast > 0).Sum(r => r.Price);
         totalVolume += RefuelingList.Where(r => r.DistanceSinceLast > 0).Sum(r => r.Volume);
 
         TotalPrice = totalPrice;
         TotalVolume = totalVolume;
-        FuelEconomy = (float)totalVolume / totalMileages * 100;
-        Mileage = totalMileages;
+        FuelEconomy = (float)totalVolume / totalDriven * 100;
+        TotalDriven = totalDriven;
     }
 
-    public int Mileage
+    public int TotalDriven
     {
-        get => _mileage;
-        set => SetField(ref _mileage, value);
+        get => _totalDriven;
+        set => SetField(ref _totalDriven, value);
     }
 
     public float FuelEconomy
@@ -133,7 +115,7 @@ public partial class OverviewViewModel : ObservableViewModel
     public ObservableCollection<Vehicle> Vehicles { get; }
     public ObservableCollection<Refueling> RefuelingList { get; }
     
-    private int _mileage;
+    private int _totalDriven;
     private float _fuelEconomy;
     private decimal _totalPrice, _totalVolume;
     private readonly OverviewService _overviewService;

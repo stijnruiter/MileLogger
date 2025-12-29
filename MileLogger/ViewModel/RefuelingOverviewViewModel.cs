@@ -1,14 +1,18 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
 using MileLogger.Database;
 using MileLogger.DataModel;
+using MileLogger.View;
 
 namespace MileLogger.ViewModel;
 
-public class RefuelingOverviewViewModel : ObservableViewModel
+public class RefuelingOverviewViewModel : ObservableViewModel, IDisposable
 {
     private readonly MileDatabase _database;
+    
+    public Command EditRefuelingCommand { get; }
     
     public ObservableCollection<Refueling> Items { get; } = new();
 
@@ -25,8 +29,21 @@ public class RefuelingOverviewViewModel : ObservableViewModel
         LoadMoreCommand = new Command(LoadNextBatch);
         Vehicles = new ObservableCollection<Vehicle>(database.GetAllVehicles());
         SelectedVehicle = null;
+        EditRefuelingCommand = new Command(async void (arg) =>
+        {
+            await Shell.Current.GoToAsync(nameof(RefuelingPage),
+                QueryArgConstants.Create((int)arg));
+        });
+    }
 
-        LoadNextBatch();
+    public void AttachEvents()
+    {
+        _database.RefuelingsChanged += UpdateRefueling;
+    }
+
+    public void DetachEvents()
+    {
+        _database.RefuelingsChanged -= UpdateRefueling;
     }
 
     private void LoadNextBatch()
@@ -49,6 +66,17 @@ public class RefuelingOverviewViewModel : ObservableViewModel
 
         _isLoadingMore = false;
     }
+
+    public void ReloadNewBatch()
+    {
+        _offset = 0;
+        Items.Clear();
+        LoadNextBatch();
+        
+        TotalNumberOfRefuelings = _selectedVehicle is null
+            ? _database.CountRefueling()
+            : _database.CountRefuelingFor(_selectedVehicle.Id);
+    }
     
     
     private int _remainingItemsThreshold = 5;
@@ -61,15 +89,25 @@ public class RefuelingOverviewViewModel : ObservableViewModel
     public ObservableCollection<Vehicle> Vehicles { get; }
     
     private Vehicle? _selectedVehicle;
+    private int _totalNumberOfRefuelings;
+
     public Vehicle? SelectedVehicle
     {
         get => _selectedVehicle;
         set
         {
             SetField(ref _selectedVehicle, value);
-            _offset = 0;
-            Items.Clear();
-            LoadNextBatch();
+            ReloadNewBatch();
         }
     }
+
+    public int TotalNumberOfRefuelings
+    {
+        get => _totalNumberOfRefuelings;
+        set => SetField(ref _totalNumberOfRefuelings, value);
+    }
+
+    public void Dispose() => _database.RefuelingsChanged -= UpdateRefueling;
+
+    private void UpdateRefueling(object sender, DataModelEventArgs<Refueling> args) => ReloadNewBatch();
 }

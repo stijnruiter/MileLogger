@@ -11,13 +11,13 @@ public sealed class OverviewService(MileDatabase database)
 
     public List<Refueling> GetLatestRefueling(int n) => database.GetLatestRefueling(n);
 
-    public event EventHandler OnVehiclesUpdated
+    public event DataModelEventHandler<Vehicle> OnVehiclesUpdated
     {
         add => database.VehiclesChanged +=  value;
         remove => database.VehiclesChanged -=  value;
     }
     
-    public event EventHandler OnRefuelingsUpdated
+    public event DataModelEventHandler<Refueling> OnRefuelingsUpdated
     {
         add => database.RefuelingsChanged +=  value;
         remove => database.RefuelingsChanged -=  value;
