@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModel="clr-namespace:MileLogger.ViewModel"
+             xmlns:dataModel="clr-namespace:MileLogger.DataModel"
+             x:Class="MileLogger.View.RefuelingOverviewPage"
+             x:DataType="{x:Type viewModel:RefuelingOverviewViewModel}"
+             Padding="20">
+    <ContentPage.Content >
+        <Grid RowSpacing="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Picker Title="Vehicle" Grid.Row="0"
+                    ItemsSource="{Binding Vehicles, Mode=OneWay}"  ItemDisplayBinding="{Binding Nickname}"
+                    SelectedItem="{Binding SelectedVehicle }" >
+            </Picker>
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding Items}"
+                            RemainingItemsThreshold="{Binding RemainingItemsThreshold}"
+                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
+                            SelectionMode="None">
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="{x:Type dataModel:Refueling}">
+                        <Frame Margin="10" Padding="10">
+                            <StackLayout>
+                                <Label>
+                                    <Label.Text>
+                                        <MultiBinding StringFormat="{}{0} km (driven: {1} km)">
+                                            <Binding Path="Mileage" />
+                                            <Binding Path="DistanceSinceLast" />
+                                        </MultiBinding>
+                                    </Label.Text>
+                                </Label>
+                                <Label Text="{Binding  Date, StringFormat='{0:yyyy-MM-dd}'}" />
+                            </StackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </ContentPage.Content>
+</ContentPage>

@@ -2,8 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Microsoft.Maui.Controls;
-using MileLogger.Database;
 using MileLogger.DataModel;
+using MileLogger.Service;
 using MileLogger.View;
 using VehiclePage = MileLogger.View.VehiclePage;
 
@@ -19,12 +19,15 @@ public partial class OverviewViewModel : ObservableViewModel
         RefuelingList = new ObservableCollection<Refueling>(_overviewService.GetLatestRefueling(10));
         GoToVehicleCommand = new Command(GoToModifyPage<VehiclePage>);
         GoToRefuelingCommand  = new Command(GoToModifyPage<RefuelingPage>, CanAddRefueling);
+        GoToRefuelingOverviewCommand  = new Command(GoToModifyPage<RefuelingOverviewPage>);
         Vehicles.CollectionChanged += delegate { GoToRefuelingCommand.ChangeCanExecute(); };
         _overviewService.OnVehiclesUpdated += UpdateVehicleView;
         _overviewService.OnRefuelingsUpdated += UpdateRefuelingView;
 
         UpdateStatistics();
     }
+
+    public Command GoToRefuelingOverviewCommand { get; }
 
     private void UpdateRefuelingView(object? sender, EventArgs e)
     {
@@ -59,16 +62,28 @@ public partial class OverviewViewModel : ObservableViewModel
     
     // For now, I intentionally do not catch any exceptions, I want to app to fail on exception
     // Await is necessary here to throw any exceptions
-    private static async void GoToModifyPage<T>(object? parameter) where T : ContentPage
-    {
-        var routeName = typeof(T).Name;
-        if (parameter is int modelId)
-        {
-            await Shell.Current.GoToAsync(routeName, QueryArgConstants.Create(modelId));
+    private bool _isNavigating = false;
+    private async void GoToModifyPage<T>(object? parameter) where T : ContentPage
+    {        
+        if(_isNavigating)
             return;
-        }
+
+        try
+        {
+            _isNavigating = true;
+            var routeName = typeof(T).Name;
+            if (parameter is int modelId)
+            {
+                await Shell.Current.GoToAsync(routeName, QueryArgConstants.Create(modelId));
+                return;
+            }
         
-        await Shell.Current.GoToAsync(routeName);
+            await Shell.Current.GoToAsync(routeName);
+        }
+        finally
+        {
+            _isNavigating = false;
+        }
     }
 
     private bool CanAddRefueling(object? parameter) => Vehicles.Count > 0;

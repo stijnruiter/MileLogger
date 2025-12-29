@@ -47,7 +47,13 @@ public class MileDatabase : IRefuelingRepository, IVehicleRepository
 
     public List<Vehicle> GetAllVehicles() => _connection.Table<Vehicle>().ToList();
 
-    public List<Refueling> GetLatestRefueling(int count) => _connection.Table<Refueling>().OrderByDescending(r => r.Date).ThenByDescending(r => r.Mileage).Take(count).ToList();
+    public List<Refueling> GetLatestRefueling(int count, int offset = 0) => 
+        _connection.Table<Refueling>().OrderByDescending(r => r.Date)
+            .ThenByDescending(r => r.Mileage).Skip(offset).Take(count).ToList();
+    
+    public List<Refueling> GetLatestRefueling(Vehicle vehicle, int count, int offset = 0) => 
+        _connection.Table<Refueling>().Where(r => r.VehicleId == vehicle.Id).OrderByDescending(r => r.Date)
+            .ThenByDescending(r => r.Mileage).Skip(offset).Take(count).ToList();
 
     public Vehicle? GetVehicle(int vehicleId) => _connection.Table<Vehicle>().FirstOrDefault(r => r.Id == vehicleId);
 
@@ -83,6 +89,7 @@ public class MileDatabase : IRefuelingRepository, IVehicleRepository
             return ServiceResult.Fail($"Unable to delete refuelings. Id {vehicle.Id} does not exist.");
 
         _ = _connection.Table<Refueling>().Delete(r => r.VehicleId == vehicle.Id);
+        RefuelingsChanged?.Invoke(this, EventArgs.Empty);
         // Check stale refuelings
         return ServiceResult.SuccessResult();
     }

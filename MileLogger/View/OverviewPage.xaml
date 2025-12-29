@@ -21,6 +21,8 @@
                 <Label Text="{Binding Mileage}" />
                 <Label Text="Fuel economy" />
                 <Label Text="{Binding FuelEconomy, StringFormat='{0:f2} l/100km'}" />
+                <Button Text="More refuelings" Command="{Binding GoToRefuelingOverviewCommand}" Margin="0, 20, 0, 0"/>
+                <Button Text="Create dummy batch" Clicked="Button_OnClicked" Margin="0, 20, 0, 0"/>
             </StackLayout>
         </Frame>
         

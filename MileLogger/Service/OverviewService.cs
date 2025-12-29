@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using MileLogger.Database;
 using MileLogger.DataModel;
 
-namespace MileLogger;
+namespace MileLogger.Service;
 
 public sealed class OverviewService(MileDatabase database)
 {

@@ -10,5 +10,6 @@
     <ShellContent Title="Home" ContentTemplate="{DataTemplate view:OverviewPage}" />
     <ShellContent Title="License Plate" ContentTemplate="{DataTemplate view:VehiclePage}"/>
     <ShellContent Title="Refuel" ContentTemplate="{DataTemplate view:RefuelingPage}"/>
+    <ShellContent Title="Refuel Overview" ContentTemplate="{DataTemplate view:RefuelingOverviewPage}"/>
     
 </Shell>

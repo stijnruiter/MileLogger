@@ -39,6 +39,9 @@ public static class MauiProgram
 
         builder.Services.AddTransient<RefuelingPage>();
         builder.Services.AddTransient<RefuelingViewModel>();
+        
+        builder.Services.AddTransient<RefuelingOverviewPage>();
+        builder.Services.AddTransient<RefuelingOverviewViewModel>();
 
         builder.Services.AddSingleton(new MileDatabase(Constants.DatabasePath));
         builder.Services.AddSingleton<IRefuelingRepository>(p => p.GetRequiredService<MileDatabase>());
