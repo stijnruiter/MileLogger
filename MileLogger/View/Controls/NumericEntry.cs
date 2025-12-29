@@ -3,7 +3,7 @@ using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
 
-namespace MileLogger.Page.Controls;
+namespace MileLogger.View.Controls;
 
 public class NumericEntry : Entry
 {
@@ -37,7 +37,7 @@ public class NumericEntry : Entry
             return;
 
         if (double.TryParse(e.NewTextValue, NumberStyles.Number, CultureInfo.CurrentCulture, 
-                out var value))
+                out var value) && value <= MaxValue && value >= MinValue)
         {
             _isUpdating = true;
             Value = value;
@@ -59,7 +59,7 @@ public class NumericEntry : Entry
     }
 
     private void Invalidate()
-        {
+    {
         if (_isUpdating)
             return;
         
@@ -85,6 +85,18 @@ public class NumericEntry : Entry
         get => (double)GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
+    
+    public double MinValue
+    {
+        get => (double)GetValue(MinValueProperty);
+        set => SetValue(MinValueProperty, value);
+    }
+    
+    public double MaxValue
+    {
+        get => (double)GetValue(MaxValueProperty);
+        set => SetValue(MaxValueProperty, value);
+    }
 
     public int Precision
     {
@@ -98,23 +110,6 @@ public class NumericEntry : Entry
         private set => SetValue(IsValidProperty, value);
     }
     
-    public static readonly BindableProperty ValueProperty = BindableProperty.Create(
-        nameof(Value), typeof(double), typeof(NumericEntry), 0d, BindingMode.TwoWay,
-        propertyChanged: OnValueChanged);
-
-    public static readonly BindableProperty PrecisionProperty = BindableProperty.Create(
-        nameof(Precision), typeof(int), typeof(NumericEntry), 0);
-
-    public static readonly BindableProperty IsValidProperty = BindableProperty.Create(
-        nameof(IsValid), typeof(bool), typeof(NumericEntry), true, BindingMode.OneWayToSource);
-    
-    
-    public static readonly BindableProperty InvalidColorProperty = BindableProperty.Create(
-        nameof(InvalidColor), typeof(Color), typeof(NumericEntry), Colors.Red, BindingMode.OneWayToSource);
-
-    public static readonly BindableProperty ValidColorProperty = BindableProperty.Create(
-        nameof(ValidColor), typeof(Color), typeof(NumericEntry), Colors.Black, BindingMode.OneWayToSource);
-    
     public Color InvalidColor
     {
         get => (Color)GetValue(InvalidColorProperty); 
@@ -126,6 +121,28 @@ public class NumericEntry : Entry
         get => (Color)GetValue(ValidColorProperty); 
         set => SetValue(ValidColorProperty, value); 
     }
+    
+    public static readonly BindableProperty ValueProperty = BindableProperty.Create(
+        nameof(Value), typeof(double), typeof(NumericEntry), 0d, BindingMode.TwoWay,
+        propertyChanged: OnValueChanged);
+
+    public static readonly BindableProperty PrecisionProperty = BindableProperty.Create(
+        nameof(Precision), typeof(int), typeof(NumericEntry), 0);
+
+    public static readonly BindableProperty IsValidProperty = BindableProperty.Create(
+        nameof(IsValid), typeof(bool), typeof(NumericEntry), true, BindingMode.OneWayToSource);
+    
+    public static readonly BindableProperty MinValueProperty = BindableProperty.Create(
+        nameof(MinValue), typeof(double), typeof(NumericEntry), double.MinValue, BindingMode.OneWayToSource);
+    
+    public static readonly BindableProperty MaxValueProperty = BindableProperty.Create(
+        nameof(MaxValue), typeof(double), typeof(NumericEntry), double.MaxValue, BindingMode.OneWayToSource);
+    
+    public static readonly BindableProperty InvalidColorProperty = BindableProperty.Create(
+        nameof(InvalidColor), typeof(Color), typeof(NumericEntry), Colors.Red, BindingMode.OneWayToSource);
+
+    public static readonly BindableProperty ValidColorProperty = BindableProperty.Create(
+        nameof(ValidColor), typeof(Color), typeof(NumericEntry), Colors.Black, BindingMode.OneWayToSource);
     
     private bool _isUpdating;
     private double _lastValidValue;
