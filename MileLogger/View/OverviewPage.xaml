@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewModel="using:MileLogger.ViewModel"
              xmlns:dataModel="clr-namespace:MileLogger.DataModel"
+             xmlns:view="clr-namespace:MileLogger.View"
              x:Class="MileLogger.View.OverviewPage"
              x:DataType="{x:Type viewModel:OverviewViewModel}">
     <Grid ColumnSpacing="20" RowSpacing="20" Margin="20">
@@ -30,11 +31,23 @@
             <StackLayout>
                 <ListView ItemsSource="{Binding  Vehicles }">
                     <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="{x:Type dataModel:Vehicle}">
-                            <TextCell Text="{Binding LicensePlate}"
-                                      Detail="{Binding Nickname}"
-                                      Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:OverviewViewModel}}, Path=GoToVehicleCommand}"
-                                      CommandParameter="{Binding Id }" />
+                        <DataTemplate x:DataType="{x:Type view:VehicleDisplay}">
+                            <TextCell
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModel:OverviewViewModel}}, Path=GoToVehicleCommand}"
+                                      CommandParameter="{Binding Vehicle.Id }">
+                                <TextCell.Text>
+                                    <MultiBinding StringFormat="{}{0} ({1})">
+                                        <Binding Path="Vehicle.Nickname" />
+                                        <Binding Path="Vehicle.LicensePlate" />
+                                    </MultiBinding>
+                                </TextCell.Text>
+                                <TextCell.Detail>
+                                    <MultiBinding StringFormat="Odo: {0}km, Efficiency: {1:F3}L/100km">
+                                        <Binding Path="OdoMeter" />
+                                        <Binding Path="FuelEfficiency" />
+                                    </MultiBinding>
+                                </TextCell.Detail>
+                            </TextCell>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>

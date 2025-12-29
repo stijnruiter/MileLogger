@@ -10,13 +10,16 @@ using VehiclePage = MileLogger.View.VehiclePage;
 
 namespace MileLogger.ViewModel;
 
-public partial class OverviewViewModel : ObservableViewModel
+public class OverviewViewModel : ObservableObject
 {
+    private readonly MileDatabase _database;
     
-    public OverviewViewModel(OverviewService overviewService)
+    public OverviewViewModel(OverviewService overviewService, MileDatabase database)
     {
+        _database = database;
         _overviewService = overviewService;
-        Vehicles = new ObservableCollection<Vehicle>(_overviewService.GetAllVehicles());
+        Vehicles = new ObservableCollection<VehicleDisplay>(_overviewService.GetAllVehicles()
+            .Select(v => new VehicleDisplay(v, database)));
         RefuelingList = new ObservableCollection<Refueling>(_overviewService.GetLatestRefueling(10));
         GoToVehicleCommand = new Command(GoToModifyPage<VehiclePage>);
         GoToRefuelingCommand  = new Command(GoToModifyPage<RefuelingPage>, CanAddRefueling);
@@ -38,7 +41,7 @@ public partial class OverviewViewModel : ObservableViewModel
 
     private void UpdateVehicleView(object? sender, DataModelEventArgs<Vehicle> e)
     {
-        Vehicles.ReplaceItems(_overviewService.GetAllVehicles());
+        Vehicles.ReplaceItems(_overviewService.GetAllVehicles().Select(v => new VehicleDisplay(v, _database)));
         UpdateStatistics();
     }
     
@@ -75,14 +78,22 @@ public partial class OverviewViewModel : ObservableViewModel
         var totalDriven = 0;
         decimal totalVolume = 0;
         decimal totalPrice = 0;
-        totalDriven += RefuelingList.Sum(r => r.DistanceSinceLast);
-        totalPrice += RefuelingList.Where(r => r.DistanceSinceLast > 0).Sum(r => r.Price);
-        totalVolume += RefuelingList.Where(r => r.DistanceSinceLast > 0).Sum(r => r.Volume);
+        const int n = 100;
+        int offset = 0;
+        var refuelings = _database.GetLatestRefueling(n, offset);
+        while (refuelings.Count > 0)
+        {
+            totalDriven += refuelings.Sum(r => r.DistanceSinceLast);
+            totalPrice += refuelings.Where(r => r.DistanceSinceLast > 0).Sum(r => r.Price);
+            totalVolume += refuelings.Where(r => r.DistanceSinceLast > 0).Sum(r => r.Volume);
+            offset += n;
+            refuelings = _database.GetLatestRefueling(n, offset);
+        }
 
         TotalPrice = totalPrice;
         TotalVolume = totalVolume;
-        FuelEconomy = (float)totalVolume / totalDriven * 100;
         TotalDriven = totalDriven;
+        FuelEconomy = NumericExtensions.ComputeEfficiency(totalVolume, totalDriven);
     }
 
     public int TotalDriven
@@ -91,7 +102,7 @@ public partial class OverviewViewModel : ObservableViewModel
         set => SetField(ref _totalDriven, value);
     }
 
-    public float FuelEconomy
+    public double FuelEconomy
     {
         get => _fuelEconomy;
         set => SetField(ref _fuelEconomy, value);
@@ -112,11 +123,11 @@ public partial class OverviewViewModel : ObservableViewModel
     public Command GoToVehicleCommand { get; }
     public Command GoToRefuelingCommand { get; }
     
-    public ObservableCollection<Vehicle> Vehicles { get; }
+    public ObservableCollection<VehicleDisplay> Vehicles { get; }
     public ObservableCollection<Refueling> RefuelingList { get; }
     
     private int _totalDriven;
-    private float _fuelEconomy;
+    private double _fuelEconomy;
     private decimal _totalPrice, _totalVolume;
     private readonly OverviewService _overviewService;
 }

@@ -14,7 +14,7 @@ public enum EditMode
     Edit,
 }
 
-public abstract class ObservableModifyViewModel<T> : ObservableViewModel, IQueryAttributable where T : IDataModel, new()
+public abstract class ObservableModifyViewModel<T> : ObservableObject, IQueryAttributable where T : IDataModel, new()
 {
     private readonly IGetEntity<T> _getEntity;
     

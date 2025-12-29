@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace MileLogger.ViewModel;
 
-public abstract class ObservableViewModel : INotifyPropertyChanged 
+public abstract class ObservableObject : INotifyPropertyChanged 
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 

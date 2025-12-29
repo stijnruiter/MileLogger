@@ -23,4 +23,9 @@ public static class NumericExtensions
     {
         return Convert.ToDouble(value);
     }
+
+    public static double ComputeEfficiency(decimal volume, int mileage)
+    {
+        return (double)volume / mileage * 100;
+    }
 }

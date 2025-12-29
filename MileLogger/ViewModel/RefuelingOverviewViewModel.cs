@@ -8,7 +8,7 @@ using MileLogger.View;
 
 namespace MileLogger.ViewModel;
 
-public class RefuelingOverviewViewModel : ObservableViewModel, IDisposable
+public class RefuelingOverviewViewModel : ObservableObject, IDisposable
 {
     private readonly MileDatabase _database;
     
