@@ -26,7 +26,7 @@
             <Label Text="Mileage (km):" Margin="0, 20, 0, 0"/>
             <controls:NumericEntry Value="{Binding Mileage}" Precision="0" MinValue="0"/>
             
-            <Label Text="Price (Euro):" Margin="0, 20, 0, 0"/>
+            <Label Text="Price (€):" Margin="0, 20, 0, 0"/>
             <controls:NumericEntry Value="{Binding Price }" Precision="2" MinValue="0"/>
             
             <Label Text="Volume (l):" Margin="0, 20, 0, 0"/>

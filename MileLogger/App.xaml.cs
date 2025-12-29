@@ -1,13 +1,15 @@
-﻿using Microsoft.Maui.Controls;
+﻿using System;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Controls;
 
 namespace MileLogger;
 
 public partial class App : Application
 {
-    public App()
+    public App(IServiceProvider serviceProvider)
     {
         InitializeComponent();
 
-        MainPage = new AppShell();
+        MainPage = serviceProvider.GetRequiredService<AppShell>();
     }
 }

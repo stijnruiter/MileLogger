@@ -25,10 +25,27 @@ public class OverviewViewModel : ObservableObject
         GoToRefuelingCommand  = new Command(GoToModifyPage<RefuelingPage>, CanAddRefueling);
         GoToRefuelingOverviewCommand  = new Command(GoToModifyPage<RefuelingOverviewPage>);
         Vehicles.CollectionChanged += delegate { GoToRefuelingCommand.ChangeCanExecute(); };
-        _overviewService.OnVehiclesUpdated += UpdateVehicleView;
-        _overviewService.OnRefuelingsUpdated += UpdateRefuelingView;
 
         UpdateStatistics();
+    }
+
+    public void Reload()
+    {
+        Vehicles.ReplaceItems(_overviewService.GetAllVehicles().Select(v => new VehicleDisplay(v, _database)));
+        RefuelingList.ReplaceItems(_overviewService.GetLatestRefueling(10));
+        UpdateStatistics();
+    }
+
+    public void AttachEvents()
+    {
+        _overviewService.OnVehiclesUpdated += UpdateVehicleView;
+        _overviewService.OnRefuelingsUpdated += UpdateRefuelingView;
+    }
+
+    public void DetachEvents()
+    {
+        _overviewService.OnVehiclesUpdated -= UpdateVehicleView;
+        _overviewService.OnRefuelingsUpdated -= UpdateRefuelingView;
     }
 
     public Command GoToRefuelingOverviewCommand { get; }

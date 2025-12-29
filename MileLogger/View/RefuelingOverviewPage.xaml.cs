@@ -15,6 +15,7 @@ public partial class RefuelingOverviewPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        _viewModel.ResetVehicles();
         _viewModel.ReloadNewBatch();
         _viewModel.AttachEvents();
     }

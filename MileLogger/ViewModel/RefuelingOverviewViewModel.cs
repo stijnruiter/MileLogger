@@ -1,9 +1,11 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using MileLogger.Database;
 using MileLogger.DataModel;
+using MileLogger.Extensions;
 using MileLogger.View;
 
 namespace MileLogger.ViewModel;
@@ -13,6 +15,8 @@ public class RefuelingOverviewViewModel : ObservableObject, IDisposable
     private readonly MileDatabase _database;
     
     public Command EditRefuelingCommand { get; }
+
+    public Command CreateRefuelingCommand { get; }
     
     public ObservableCollection<Refueling> Items { get; } = new();
 
@@ -29,6 +33,7 @@ public class RefuelingOverviewViewModel : ObservableObject, IDisposable
         LoadMoreCommand = new Command(LoadNextBatch);
         Vehicles = new ObservableCollection<Vehicle>(database.GetAllVehicles());
         SelectedVehicle = null;
+        CreateRefuelingCommand = new Command(async void () => await Shell.Current.GoToAsync(nameof(RefuelingPage)));
         EditRefuelingCommand = new Command(async void (arg) =>
         {
             await Shell.Current.GoToAsync(nameof(RefuelingPage),
@@ -66,6 +71,13 @@ public class RefuelingOverviewViewModel : ObservableObject, IDisposable
 
         _isLoadingMore = false;
     }
+
+    public void ResetVehicles()
+    {
+        SelectedVehicle = null;
+        Vehicles.ReplaceItems(_database.GetAllVehicles());
+    }
+    
 
     public void ReloadNewBatch()
     {

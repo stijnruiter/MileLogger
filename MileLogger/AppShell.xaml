@@ -4,12 +4,30 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:view="using:MileLogger.View"
-    FlyoutBehavior="Disabled"
     Title="MileLogger">
-
-    <ShellContent Title="Home" ContentTemplate="{DataTemplate view:OverviewPage}" />
-    <ShellContent Title="License Plate" ContentTemplate="{DataTemplate view:VehiclePage}"/>
-    <ShellContent Title="Refuel" ContentTemplate="{DataTemplate view:RefuelingPage}"/>
-    <ShellContent Title="Refuel Overview" ContentTemplate="{DataTemplate view:RefuelingOverviewPage}"/>
+    
+    <FlyoutItem Title="Home">
+        <ShellContent Title="Home" ContentTemplate="{DataTemplate view:OverviewPage}" />
+    </FlyoutItem>
+    
+    <FlyoutItem Title="Refueling">
+        <ShellContent Title="Refueling" ContentTemplate="{DataTemplate view:RefuelingOverviewPage}"/>
+    </FlyoutItem>
+     
+    <FlyoutItem Title="Vehicles">
+        <ShellContent Title="Vehicles" ContentTemplate="{DataTemplate view:VehicleOverviewPage}"/>
+    </FlyoutItem>
+    
+    <FlyoutItem Title="Generate Dummy">
+        <ShellContent>
+            <ContentPage>
+                <ContentPage.Content>
+                    <StackLayout Padding="20">
+                        <Button Text="Generate Dummy Data" Clicked="GenerateDummyDataClicked"/>
+                    </StackLayout>
+                </ContentPage.Content>
+            </ContentPage>
+        </ShellContent>
+    </FlyoutItem>
     
 </Shell>

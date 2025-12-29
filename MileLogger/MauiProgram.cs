@@ -30,16 +30,19 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
+        
+        builder.Services.AddSingleton<AppShell>();
 
         builder.Services.AddSingleton<OverviewPage>();
         builder.Services.AddSingleton<OverviewViewModel>();
 
         builder.Services.AddTransient<VehiclePage>();
         builder.Services.AddTransient<VehicleViewModel>();
+        builder.Services.AddTransient<VehicleOverviewPage>();
+        builder.Services.AddTransient<VehicleOverviewViewModel>();
 
         builder.Services.AddTransient<RefuelingPage>();
         builder.Services.AddTransient<RefuelingViewModel>();
-        
         builder.Services.AddTransient<RefuelingOverviewPage>();
         builder.Services.AddTransient<RefuelingOverviewViewModel>();
 
