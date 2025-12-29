@@ -20,7 +20,7 @@
         <Nullable>enable</Nullable>
 
         <!-- Display name -->
-        <ApplicationTitle>MileLogger</ApplicationTitle>
+        <ApplicationTitle>Mile Logger</ApplicationTitle>
 
         <!-- App Identifier -->
         <ApplicationId>io.github.stijnruiter.milelogger</ApplicationId>
@@ -95,6 +95,6 @@
     
     <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))=='android' and '$(Configuration)' == 'Release'">
         <AndroidPackageFormat>apk</AndroidPackageFormat>
-            <TrimMode>full</TrimMode>
+        <TrimMode>full</TrimMode>
     </PropertyGroup>
 </Project>
